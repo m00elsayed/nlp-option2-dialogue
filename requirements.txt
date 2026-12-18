@@ -1,0 +1,29 @@
+# Core DL & Hugging Face (leave torch unpinned if installing inside Colab)
+torch
+transformers>=4.40.0
+datasets
+accelerate
+sentencepiece
+protobuf
+
+# Data & Visualization
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+tqdm
+pyyaml
+
+# Evaluation Metrics (Option 2)
+rouge-score
+bert-score
+nltk
+
+# Optional: Arabic reshaping ONLY if running matplotlib < 3.11
+# (On matplotlib >= 3.11, do NOT reshape/bidi Arabic text!)
+arabic-reshaper
+python-bidi
+
+# Bonus Interactive App (Section 5.1)
+streamlit
