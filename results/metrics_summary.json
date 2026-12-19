@@ -1,44 +1,115 @@
 {
-  "Model 1 (Bi-GRU + Attn)": {
-    "ar-EG": {
-      "bleu": 0.66,
-      "rouge_l": 7.7,
-      "dist_1": 39.18,
-      "dist_2": 72.9
-    },
-    "en": {
-      "bleu": 1.21,
-      "rouge_l": 8.07,
-      "dist_1": 26.88,
-      "dist_2": 59.19
-    }
+  "evaluation_protocol": {
+    "loss_ppl_split": "full_test (9,167 pairs: 2,469 ar-EG, 6,698 en)",
+    "generation_subset": "stratified_600 (300 ar-EG + 300 en)",
+    "decoding": "no_repeat_ngram_size=3, repetition_penalty=1.2 (num_beams=4 for mT5)",
+    "bleu_tokenizer": "sacrebleu intl"
   },
-  "Model 2 (Scratch Transformer)": {
-    "ar-EG": {
-      "bleu": 1.42,
-      "rouge_l": 9.13,
-      "dist_1": 16.84,
-      "dist_2": 36.27
+  "models": {
+    "Model 1: Bi-GRU + Bahdanau Attention": {
+      "trainable_params": 28075136,
+      "best_val_epoch": 6,
+      "best_val_loss": 4.7012,
+      "best_val_ppl": 110.08,
+      "epoch_time_sec_t4": 262,
+      "gen_600_time_sec": 9.5,
+      "live_latency_ms": 31.1,
+      "test": {
+        "all": {
+          "loss": 4.1203,
+          "ppl": 61.58,
+          "bleu": 1.78,
+          "rouge_l": 8.43,
+          "dist_1": 0.2979,
+          "dist_2": 0.6371
+        },
+        "ar-EG": {
+          "loss": 5.0916,
+          "ppl": 162.65,
+          "bleu": 1.59,
+          "rouge_l": 7.96,
+          "dist_1": 0.335,
+          "dist_2": 0.6621
+        },
+        "en": {
+          "loss": 3.8097,
+          "ppl": 45.14,
+          "bleu": 1.73,
+          "rouge_l": 8.9,
+          "dist_1": 0.2522,
+          "dist_2": 0.6043
+        }
+      }
     },
-    "en": {
-      "bleu": 0.61,
-      "rouge_l": 7.68,
-      "dist_1": 17.06,
-      "dist_2": 36.31
-    }
-  },
-  "Model 3 (Fine-Tuned mT5)": {
-    "ar-EG": {
-      "bleu": 0.24,
-      "rouge_l": 4.98,
-      "dist_1": 24.18,
-      "dist_2": 51.83
+    "Model 2: From-Scratch Transformer": {
+      "trainable_params": 11469824,
+      "best_val_epoch": 10,
+      "best_val_loss": 4.2847,
+      "best_val_ppl": 72.58,
+      "epoch_time_sec_t4": 127.2,
+      "gen_600_time_sec": 49.9,
+      "live_latency_ms": 67.5,
+      "test": {
+        "all": {
+          "loss": 3.7609,
+          "ppl": 42.99,
+          "bleu": 1.84,
+          "rouge_l": 8.6,
+          "dist_1": 0.1488,
+          "dist_2": 0.3386
+        },
+        "ar-EG": {
+          "loss": 4.5638,
+          "ppl": 95.94,
+          "bleu": 2.0,
+          "rouge_l": 9.7,
+          "dist_1": 0.1389,
+          "dist_2": 0.3095
+        },
+        "en": {
+          "loss": 3.5042,
+          "ppl": 33.25,
+          "bleu": 1.65,
+          "rouge_l": 7.5,
+          "dist_1": 0.1617,
+          "dist_2": 0.378
+        }
+      }
     },
-    "en": {
-      "bleu": 0.43,
-      "rouge_l": 5.18,
-      "dist_1": 21.33,
-      "dist_2": 39.16
+    "Model 3: Fine-Tuned google/mt5-small": {
+      "trainable_params": 300176768,
+      "best_val_epoch": 3,
+      "best_val_loss": 3.0635,
+      "best_val_ppl": 21.4,
+      "epoch_time_sec_t4": 695.5,
+      "gen_600_time_sec": 35.2,
+      "live_latency_ms": 506.5,
+      "test": {
+        "all": {
+          "loss": 3.0447,
+          "ppl": 21.0,
+          "bleu": 1.37,
+          "rouge_l": 5.22,
+          "dist_1": 0.1888,
+          "dist_2": 0.3949
+        },
+        "ar-EG": {
+          "loss": 3.1804,
+          "ppl": 24.06,
+          "bleu": 0.71,
+          "rouge_l": 4.7,
+          "dist_1": 0.1926,
+          "dist_2": 0.4272
+        },
+        "en": {
+          "loss": 2.9895,
+          "ppl": 19.88,
+          "bleu": 1.66,
+          "rouge_l": 5.75,
+          "dist_1": 0.1843,
+          "dist_2": 0.3555
+        }
+      }
     }
   }
 }
