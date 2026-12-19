@@ -1,32 +1,11 @@
-# Project heavy data & model weights
-checkpoints/
-data/raw/
-outputs/predictions_raw/
-
-# Virtual environments & Python cache
-.venv/
-venv/
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
-
-# Model binaries (safety net if saved outside checkpoints/)
+.ipynb_checkpoints/
+data/
+artifacts/
 *.pt
-*.pth
-*.ckpt
 *.bin
 *.safetensors
-
-# Jupyter / Colab artifacts
-.ipynb_checkpoints/
-
-# IDE & OS clutter
-.vscode/
-.idea/
+*.model
+*.vocab
 .DS_Store
-Thumbs.db
-
-# Secrets & environment variables (never push tokens!)
-.env
-*.pem

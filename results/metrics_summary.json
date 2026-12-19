@@ -1,0 +1,44 @@
+{
+  "Model 1 (Bi-GRU + Attn)": {
+    "ar-EG": {
+      "bleu": 0.66,
+      "rouge_l": 7.7,
+      "dist_1": 39.18,
+      "dist_2": 72.9
+    },
+    "en": {
+      "bleu": 1.21,
+      "rouge_l": 8.07,
+      "dist_1": 26.88,
+      "dist_2": 59.19
+    }
+  },
+  "Model 2 (Scratch Transformer)": {
+    "ar-EG": {
+      "bleu": 1.42,
+      "rouge_l": 9.13,
+      "dist_1": 16.84,
+      "dist_2": 36.27
+    },
+    "en": {
+      "bleu": 0.61,
+      "rouge_l": 7.68,
+      "dist_1": 17.06,
+      "dist_2": 36.31
+    }
+  },
+  "Model 3 (Fine-Tuned mT5)": {
+    "ar-EG": {
+      "bleu": 0.24,
+      "rouge_l": 4.98,
+      "dist_1": 24.18,
+      "dist_2": 51.83
+    },
+    "en": {
+      "bleu": 0.43,
+      "rouge_l": 5.18,
+      "dist_1": 21.33,
+      "dist_2": 39.16
+    }
+  }
+}

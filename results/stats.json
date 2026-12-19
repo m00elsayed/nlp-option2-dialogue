@@ -1,0 +1,93 @@
+{
+  "config": {
+    "seed": 42,
+    "val_ratio_for_ar_eg": 0.1,
+    "max_context_turns": 2,
+    "min_chars": 2,
+    "normalize_ar": false,
+    "context_sep": " || "
+  },
+  "sources": {
+    "ar-EG": {
+      "source": "Kamyar-zeinalipour/arabic_multi_dialect_dialogue",
+      "dialogues_with_pairs": {
+        "train": 8455,
+        "val": 940,
+        "test": 493
+      },
+      "train_test_pageid_overlap_removed": 2
+    },
+    "en": {
+      "source": "roskoN/dailydialog (refs/convert/parquet)",
+      "dialogues_with_pairs": {
+        "train": 11118,
+        "val": 1000,
+        "test": 1000
+      }
+    }
+  },
+  "splits": {
+    "train": {
+      "total_pairs": 112328,
+      "by_lang": {
+        "ar-EG": {
+          "pairs": 42299,
+          "avg_context_words": 15.74,
+          "max_context_words": 34,
+          "avg_response_words": 8.49,
+          "max_response_words": 19
+        },
+        "en": {
+          "pairs": 70029,
+          "avg_context_words": 22.52,
+          "max_context_words": 278,
+          "avg_response_words": 11.72,
+          "max_response_words": 254
+        }
+      }
+    },
+    "val": {
+      "total_pairs": 11708,
+      "by_lang": {
+        "ar-EG": {
+          "pairs": 4703,
+          "avg_context_words": 15.65,
+          "max_context_words": 31,
+          "avg_response_words": 8.45,
+          "max_response_words": 18
+        },
+        "en": {
+          "pairs": 7005,
+          "avg_context_words": 22.31,
+          "max_context_words": 157,
+          "avg_response_words": 11.54,
+          "max_response_words": 144
+        }
+      }
+    },
+    "test": {
+      "total_pairs": 9167,
+      "by_lang": {
+        "ar-EG": {
+          "pairs": 2469,
+          "avg_context_words": 15.78,
+          "max_context_words": 32,
+          "avg_response_words": 8.55,
+          "max_response_words": 17
+        },
+        "en": {
+          "pairs": 6698,
+          "avg_context_words": 22.62,
+          "max_context_words": 131,
+          "avg_response_words": 11.86,
+          "max_response_words": 179
+        }
+      }
+    }
+  },
+  "duplicates_removed": {
+    "train": 6022,
+    "val": 64,
+    "test": 42
+  }
+}
