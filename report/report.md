@@ -60,6 +60,11 @@ During exploratory data analysis and integrity auditing, we detected and resolve
 | **Validation** | `ar-EG` / `en` | 940 / 1,000 | 4,703 / 7,005 (**11,708**) | 15.65 / 22.31 (avg) | 8.45 / 11.54 (avg) |
 | **Test** | `ar-EG` / `en` | 493 / 1,000 | 2,469 / 6,698 (**9,167**) | 15.78 / 22.62 (avg) | 8.55 / 11.86 (avg) |
 
+<figure class="report-figure">
+  <img src="../results/figures/eda_overview.png" alt="Figure 1: Dataset split sizes and utterance length distributions" />
+  <figcaption><strong>Figure 1:</strong> Bilingual dataset overview — cleaned pair counts across Train/Val/Test splits and word-length distributions for contexts and responses in Egyptian Arabic (<code>ar-EG</code>) and English (<code>en</code>).</figcaption>
+</figure>
+
 **Dataset Limitations & Structural Biases:** Two dataset characteristics directly influenced downstream generation behavior: (1) *Language Imbalance*, with English representing 62.3% of training pairs (70,029 vs. 42,299 `ar-EG`); and (2) *Domain Mismatch*, where DailyDialog reflects casual everyday speech while ShawarmaChats is heavily weighted toward encyclopedic, Wikipedia-style informational exchanges. As confirmed in our error analysis, models trained on this mixture occasionally answer casual Egyptian greetings with informational phrasing.
 
 ## 03 Data Preprocessing & Tokenization
@@ -69,7 +74,7 @@ During exploratory data analysis and integrity auditing, we detected and resolve
 **Tokenization Pipelines & Cross-Tokenizer Implications:** We implemented two subword tokenization strategies aligned with our model families:
 
 - **Shared SentencePiece BPE (16,000 Vocabulary) for Models 1 & 2:** Trained strictly on `train.jsonl` to prevent test vocabulary leakage. Explicit control IDs (`PAD=0`, `UNK=1`, `BOS=2`, `EOS=3`) and language/turn markers (`<ar-EG>`, `<en>`, `<sep>`) structure inputs as `<lang> turn1 <sep> turn2 <EOS>` with sequence bounds `MAX_SRC_LEN=96` and `MAX_TGT_LEN=64`.
-- **Pretrained mT5 SentencePiece (250,000 Vocabulary) for Model 3:** Uses the official multilingual Unigram SentencePiece tokenizer bundled with `google/mt5-small`, formatted with natural-language task prefixes (`"reply ar-EG: ..."` and `"reply en: ..."`) and target padding masked with `-100`. Because the two tokenizers differ vastly in vocabulary size (16k vs. 250k), perplexity is directly comparable 1-to-1 between Model 1 and Model 2, whereas cross-tokenizer comparison with Model 3 is anchored on text-level metrics (BLEU, ROUGE-L, Distinct-1/2) and qualitative inspection.
+- **Pretrained mT5 SentencePiece (250,000 Vocabulary) for Model 3:** Uses the official multilingual Unigram SentencePiece tokenizer bundled with `google/mt5-small`, formatted with natural-language task prefixes (`"reply ar-EG: ..."` and `"reply en: ..."`) and target padding masked with `-100`. Because the two tokenizers differ vastly in vocabulary size (16k vs. 250k), perplexity is directly comparable 1-to-1 between Model 1 and Model 2, whereas cross-tokenizer comparison with Model 3 is anchored on text-level metrics (BLEU, ROUGE-L, Distinct-1/2) and qualitative inspection. Empirically, on the Egyptian Arabic diagnostic prompt (*"سمعت عن مدينة اسمها أبردين في إسكتلندا؟"*), our domain-specific 16k BPE produces **13 tokens** versus **22 tokens** for `mT5` (and **10 vs. 15 tokens** on *"What do you usually do on weekends?"*), reflecting how mT5 allocates its 250k vocabulary across 101 languages.
 
 ## 04 Model Architectures
 
@@ -111,8 +116,8 @@ All models were trained on an NVIDIA T4 GPU (15 GB VRAM) in Google Colab with fi
 | Training Parameter | Model 1 (Bi-GRU) | Model 2 (Scratch Transformer) | Model 3 (`mt5-small`) |
 | :--- | :--- | :--- | :--- |
 | **Training Data Used** | Full 112,328 pairs | Full 112,328 pairs | 30,000 balanced (15k `ar-EG` + 15k `en`) |
-| **Optimizer & Schedule** | AdamW, Dropout 0.2 | AdamW (`lr=5e-4`, 800 warmup + cosine) | AdamW (`lr=3e-4`, 10% warmup + cosine) |
-| **Batch Size & Precision** | AMP FP16 | Batch 128, AMP FP16, Label Smooth 0.05 | Batch 16 &times; 2 accum (eff. 32), FP32 |
+| **Optimizer & Schedule** | AdamW (`lr=1e-3`, ReduceLROnPlateau, TF 0.5, Drop 0.2) | AdamW (`lr=5e-4`, 800 warmup + cosine) | AdamW (`lr=3e-4`, 10% warmup + cosine) |
+| **Batch Size & Precision** | Batch 128, AMP FP16, Label Smooth 0.05 | Batch 128, AMP FP16, Label Smooth 0.05 | Batch 16 &times; 2 accum (eff. 32), FP32 |
 | **Epochs & Time / Epoch** | 12 epochs (~262 s/epoch) | 10 epochs (**~127.2 s/epoch**) | 3 epochs (~695.5 s/epoch) |
 | **Best Validation Epoch** | Epoch 6 (Overfitting after Ep 6) | Epoch 10 (Smooth convergence) | Epoch 3 (Steady descent) |
 | **Best Val Loss / Val PPL** | 4.7012 / 110.08 | 4.2847 / 72.58 | **3.0635 / 21.40** |
@@ -126,8 +131,8 @@ All models were trained on an NVIDIA T4 GPU (15 GB VRAM) in Google Colab with fi
 | **Model 3 (Fine-Tuned mT5-small, 3 Ep)** | 5.80 / 3.21 | 3.48 / 3.09 | 3.34 / **3.06** | — | 3.34 / **3.06** (Ep 3) |
 
 <figure class="report-figure">
-  <img src="figures/fig5.png" alt="Figure 5: Training and Validation Loss Curves for All Three Models" />
-  <figcaption><strong>Figure 5:</strong> Training and Validation Loss Curves for All Three Models. Panel 1: Model 1 (Bi-GRU + Bahdanau, best Epoch 6). Panel 2: Model 2 (Scratch Transformer, best Epoch 10). Panel 3: Model 3 (Fine-Tuned mT5-small, best Epoch 3). Vertical dashed lines mark best-checkpoint epochs.</figcaption>
+  <img src="../results/figures/loss_curves.png" alt="Figure 2: Training and Validation Loss Curves for All Three Models" />
+  <figcaption><strong>Figure 2:</strong> Training and Validation Loss Curves for All Three Models. Panel 1: Model 1 (Bi-GRU + Bahdanau, best Epoch 6). Panel 2: Model 2 (Scratch Transformer, best Epoch 10). Panel 3: Model 3 (Fine-Tuned mT5-small, best Epoch 3). Vertical dashed lines mark best-checkpoint epochs.</figcaption>
 </figure>
 
 > **KEY ENGINEERING & TRAINING CHALLENGES DIAGNOSED AND RESOLVED**
@@ -181,21 +186,21 @@ To deliver a complete, user-facing NLP system, we built a unified two-tab **Grad
 
 ### 8.1 Interactive Dialogue Studio (Bonus 5.1)
 
-Tab 1 enables users to select the conversation language (`ar-EG` or `en`), optionally supply a previous dialogue turn, choose either a single model or **Compare All 3 Models** side by side, toggle between Deterministic decoding (with 3-gram blocking and repetition penalty 1.2) and Top-p Nucleus Sampling with configurable temperature, inspect real-time per-model latency in milliseconds, and log qualitative ratings to `user_feedback.jsonl` on Google Drive. Figures 1 and 2 capture the live application comparing all three models on an Egyptian Arabic prompt.
+Tab 1 enables users to select the conversation language (`ar-EG` or `en`), optionally supply a previous dialogue turn, choose either a single model or **Compare All 3 Models** side by side, toggle between Deterministic decoding (with 3-gram blocking and repetition penalty 1.2) and Top-p Nucleus Sampling with configurable temperature, inspect real-time per-model latency in milliseconds, and log qualitative ratings to `user_feedback.jsonl` on Google Drive. Figures 3 and 4 capture the live application comparing all three models on an Egyptian Arabic prompt.
 
 <figure class="report-figure">
   <img src="figures/fig1.png" alt="Figure 1: Interactive Dialogue Studio controls and prompt" />
-  <figcaption><strong>Figure 1:</strong> Interactive Dialogue Studio (Bonus 5.1) — Language selector, model comparison mode, decoding strategy controls, optional context turn, and user input prompt.</figcaption>
+  <figcaption><strong>Figure 3:</strong> Interactive Dialogue Studio (Bonus 5.1) — Language selector, model comparison mode, decoding strategy controls, optional context turn, and user input prompt.</figcaption>
 </figure>
 
 <figure class="report-figure">
   <img src="figures/fig2.png" alt="Figure 2: Side-by-side outputs and latencies across all 3 models" />
-  <figcaption><strong>Figure 2:</strong> Live side-by-side outputs and measured latencies from all three trained models: Model 1 (31.1 ms), Model 2 (67.5 ms), and Model 3 (506.5 ms), alongside built-in bilingual test examples and user feedback logging.</figcaption>
+  <figcaption><strong>Figure 4:</strong> Live side-by-side outputs and measured latencies from all three trained models: Model 1 (31.1 ms), Model 2 (67.5 ms), and Model 3 (506.5 ms), alongside built-in bilingual test examples and user feedback logging.</figcaption>
 </figure>
 
 ### 8.2 Documentation-Based RAG Chatbot (Bonus 5.2)
 
-Tab 2 implements a Retrieval-Augmented Generation (RAG) assistant grounded strictly in our system documentation (`app_documentation.md`, stored on Google Drive). The pipeline segments the documentation by section, embeds both chunks and user queries using the multilingual dense encoder `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (mean pooling + L2 normalization), retrieves the Top-3 chunks via Cosine Similarity (refusing to guess if the top score falls below 0.25), and generates grounded answers using `google/flan-t5-base`. Both the retrieved passages and their exact similarity scores are displayed for full transparency (Figures 3 and 4). Table 7 summarizes four verified RAG queries.
+Tab 2 implements a Retrieval-Augmented Generation (RAG) assistant grounded strictly in our system documentation (`app_documentation.md`, stored on Google Drive). The pipeline segments the documentation by section, embeds both chunks and user queries using the multilingual dense encoder `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (mean pooling + L2 normalization), retrieves the Top-3 chunks via Cosine Similarity (refusing to guess if the top score falls below 0.25), and generates grounded answers using `google/flan-t5-base`. Both the retrieved passages and their exact similarity scores are displayed for full transparency (Figures 5 and 6). Table 7 summarizes four verified RAG queries.
 
 **Table 7: Verified Documentation RAG Queries, Top Cosine Similarity Scores, and Grounded Answers**
 
@@ -208,12 +213,12 @@ Tab 2 implements a Retrieval-Augmented Generation (RAG) assistant grounded stric
 
 <figure class="report-figure">
   <img src="figures/fig3.png" alt="Figure 3: Documentation RAG Chatbot query and grounded answer" />
-  <figcaption><strong>Figure 3:</strong> Documentation RAG Chatbot (Bonus 5.2) — User query interface and grounded response generated strictly from <code>app_documentation.md</code>.</figcaption>
+  <figcaption><strong>Figure 5:</strong> Documentation RAG Chatbot (Bonus 5.2) — User query interface and grounded response generated strictly from <code>app_documentation.md</code>.</figcaption>
 </figure>
 
 <figure class="report-figure">
   <img src="figures/fig4.png" alt="Figure 4: Retrieved documentation chunks and Cosine Similarity scores" />
-  <figcaption><strong>Figure 4:</strong> Transparent retrieval display showing the top-ranked documentation chunks with exact Cosine Similarity scores (Chunk #1: 0.5618; Chunk #2: 0.4831).</figcaption>
+  <figcaption><strong>Figure 6:</strong> Transparent retrieval display showing the top-ranked documentation chunks with exact Cosine Similarity scores (Chunk #1: 0.5618; Chunk #2: 0.4831).</figcaption>
 </figure>
 
 ## 09 Conclusion, Future Work & Academic Integrity
